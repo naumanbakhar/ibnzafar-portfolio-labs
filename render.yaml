@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: ibnzafar-portfolio-preview
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: cd backend && python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    healthCheckPath: /healthz/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: PREVIEW_USERNAME
+        value: ibnzafar
+      - key: PREVIEW_PASSWORD
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ibnzafar-preview-db
+          property: connectionString
+databases:
+  - name: ibnzafar-preview-db
+    plan: free
+    ipAllowList: []
